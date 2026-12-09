@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKLAD — маркетплейс</title>
+  <style>
+    :root {
+      --navy-900:#081426; --navy-800:#0D1F38; --navy-700:#13294B; --navy-600:#1B3A63;
+      --green:#22C55E; --green-dark:#16A34A; --green-light:#4ADE80;
+      --text:#E7EEF7; --muted:#93A7C4; --danger:#EF4444; --gold:#FACC15;
+      --radius:16px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--navy-900); color:var(--text); line-height:1.55; }
+    a { color:inherit; }
+    button { font-family:inherit; }
+    section, .view { max-width:1200px; margin:0 auto; padding:32px 5%; }
+    h2 { font-size:1.7rem; text-align:center; margin-bottom:1.6rem; }
+    h2 span { color:var(--green-light); }
+
+    header {
+      position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between;
+      padding:12px 5%; background:rgba(8,20,38,.94); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--navy-700);
+    }
+    .logo { font-size:1.35rem; font-weight:800; letter-spacing:2px; text-decoration:none; cursor:pointer; }
+    .logo b { color:var(--green); }
+    .h-right { display:flex; align-items:center; gap:12px; }
+    .badge { position:relative; background:none; border:1px solid var(--navy-600); color:var(--text);
+      border-radius:999px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+    .badge .cnt { position:absolute; top:-7px; right:-7px; background:var(--green); color:var(--navy-900);
+      font-size:.7rem; font-weight:700; min-width:18px; height:18px; border-radius:999px;
+      display:flex; align-items:center; justify-content:center; padding:0 4px; }
+    .btn { display:inline-block; padding:11px 24px; border-radius:999px; font-size:.95rem; font-weight:600;
+      cursor:pointer; transition:.2s; border:none; text-align:center; text-decoration:none; }
+    .btn-primary { background:var(--green); color:var(--navy-900); }
+    .btn-primary:hover { background:var(--green-dark); transform:translateY(-2px); }
+    .btn-outline { background:none; border:1px solid var(--navy-600); color:var(--text); }
+    .btn-outline:hover { border-color:var(--green); color:var(--green-light); }
+    .btn-small { padding:8px 16px; font-size:.85rem; }
+    .btn-del { background:none; border:1px solid var(--navy-600); color:var(--muted); border-radius:999px; cursor:pointer; }
+    .btn-del:hover { border-color:var(--danger); color:var(--danger); }
+
+    .avatar { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:.9rem; color:var(--navy-900); cursor:pointer; flex-shrink:0; }
+    .user-menu { position:relative; }
+    .menu-drop { position:absolute; right:0; top:48px; background:var(--navy-800); border:1px solid var(--navy-700);
+      border-radius:12px; padding:8px; min-width:190px; display:none; z-index:200; }
+    .menu-drop.open { display:block; }
+    .menu-drop button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--text);
+      padding:10px 14px; border-radius:8px; cursor:pointer; font-size:.92rem; }
+    .menu-drop button:hover { background:var(--navy-700); color:var(--green-light); }
+
+    /* ---------- Views ---------- */
+    .hidden { display:none !important; }
+
+    /* Hero + catalog */
+    .hero { text-align:center; padding-top:48px; }
+    .hero h1 { font-size:clamp(1.9rem,4.5vw,3rem); margin-bottom:14px; }
+    .hero h1 em { font-style:normal; color:var(--green-light); }
+    .hero p { color:var(--muted); max-width:560px; margin:0 auto 24px; }
+
+    .controls { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:28px; }
+    input, select, textarea {
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--navy-600);
+      background:var(--navy-900); color:var(--text); font-size:.95rem; outline:none;
+      font-family:inherit; transition:border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--green); }
+    .controls input { max-width:320px; }
+    .controls select { max-width:190px; }
+    textarea { resize:vertical; min-height:70px; }
+
+    .grid { display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+    .ad-card { background:var(--navy-800); border:1px solid var(--navy-700); border-radius:var(--radius);
+      overflow:hidden; display:flex; flex-direction:column; transition:.2s; position:relative; }
+    .ad-card:hover { transform:translateY(-4px); border-color:var(--green); }
+    .ad-img { height:160px; background:var(--navy-700); display:flex; align-items:center; justify-content:center;
+      font-size:2.8rem; cursor:pointer; overflow:hidden; }
+    .ad-img img { width:100%; height:100%; object-fit:cover; }
+    .ad-body { padding:16px; display:flex; flex-direction:column; flex:1; }
+    .ad-cat { font-size:.72rem; color:var(--green-light); text-transform:uppercase; letter-spacing:1px; }
+    .ad-title { font-weight:600; margin:5px 0 3px; cursor:pointer; }
+    .ad-title:hover { color:var(--green-light); }
+    .ad-price { font-size:1.25rem; font-weight:700; color:var(--green); margin-top:8px; }
+    .ad-meta { color:var(--muted); font-size:.8rem; margin:4px 0 10px; }
+    .ad-actions { display:flex; gap:8px; margin-top:auto; }
+    .ad-actions .btn { flex:1; padding:8px 8px; font-size:.83rem; }
+    .fav-btn { position:absolute; top:10px; right:10px; background:rgba(8,20,38,.75); border:none;
+      border-radius:50%; width:36px; height:36px; font-size:1.05rem; cursor:pointer; color:var(--muted); }
+    .fav-btn.active { color:var(--green); }
+    .mine-tag { position:absolute; top:10px; left:10px; background:var(--green); color:var(--navy-900);
+      font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:999px; }
+    .empty { text-align:center; color:var(--muted); padding:50px 20px; border:1px dashed var(--navy-600); border-radius:var(--radius); }
+
+    /* ---------- Auth ---------- */
+    .auth-wrap { max-width:440px; margin:40px auto; }
+    .auth-card { background:var(--navy-800); border:1px solid var(--navy-700); border-radius:var(--radius); padding:30px; }
+    .auth-card h2 { text-align:left; font-size:1.4rem; }
+    .auth-card label { display:block; margin:14px 0 6px; font-size:.87rem; color:var(--muted); }
+    .auth-card .btn { width:100%; margin-top:20px; }
+    .auth-switch { margin-top:16px; text-align:center; font-size:.9rem; color:var(--muted); }
+    .auth-switch a { color:var(--green-light); cursor:pointer; }
+    .form-err { color:var(--danger); font-size:.85rem; margin-top:10px; min-height:1.2em; }
+
+    /* ---------- Cabinet ---------- */
+    .cab-head { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+    .cab-head .avatar { width:56px; height:56px; font-size:1.2rem; cursor:default; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+    .tab { background:var(--navy-800); border:1px solid var(--navy-700); color:var(--muted);
+      padding:10px 20px; border-radius:999px; cursor:pointer; font-size:.92rem; }
+    .tab.active { background:var(--green); border-color:var(--green); color:var(--navy-900); font-weight:600; }
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; margin-bottom:26px; }
+    .stat { background:var(--navy-800); border:1px solid var(--navy-700); border-radius:12px; padding:16px; text-align:center; }
+    .stat b { display:block; font-size:1.5rem; color:var(--green-light); }
+
+    /* Messages */
+    .msg-layout { display:grid; grid-template-columns:260px 1fr; gap:18px; min-height:380px; }
+    .msg-list { background:var(--navy-800); border:1px solid var(--navy-700); border-radius:12px; overflow-y:auto; max-height:420px; }
+    .msg-item { padding:14px 16px; border-bottom:1px solid var(--navy-700); cursor:pointer; }
+    .msg-item:hover, .msg-item.active { background:var(--navy-700); }
+    .msg-item b { display:block; font-size:.92rem; }
+    .msg-item small { color:var(--muted); }
+    .msg-chat { background:var(--navy-800); border:1px solid var(--navy-700); border-radius:12px;
+      display:flex; flex-direction:column; }
+    .msg-history { flex:1; overflow-y:auto; padding:18px; max-height:340px; display:flex; flex-direction:column; gap:10px; }
+    .bubble { max-width:75%; padding:10px 14px; border-radius:14px; font-size:.93rem; }
+    .bubble.out { align-self:flex-end; background:var(--green); color:var(--navy-900); border-bottom-right-radius:4px; }
+    .bubble.in { align-self:flex-start; background:var(--navy-700); border-bottom-left-radius:4px; }
+    .bubble small { display:block; font-size:.68rem; opacity:.7; margin-top:3px; }
+    .msg-input { display:flex; gap:10px; padding:12px; border-top:1px solid var(--navy-700); }
+    .msg-input input { flex:1; }
+
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.68); display:none;
+      align-items:center; justify-content:center; z-index:300; padding:18px; }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--navy-800); border:1px solid var(--navy-700); border-radius:var(--radius);
+      padding:28px; max-width:480px; width:100%; position:relative; max-height:90vh; overflow-y:auto; }
+    .modal .close { position:absolute; top:10px; right:14px; background:none; border:none;
+      color:var(--muted); font-size:1.5rem; cursor:pointer; }
+    .modal .close:hover { color:var(--green-light); }
+    .modal label { display:block; margin:12px 0 6px; font-size:.87rem; color:var(--muted); }
+    .modal .phone { font-size:1.1rem; font-weight:600; color:var(--green-light); letter-spacing:1px; }
+    .stars-row { color:var(--gold); }
+
+    #toasts { position:fixed; bottom:20px; right:20px; z-index:500; display:flex; flex-direction:column; gap:10px; }
+    .toast { background:var(--navy-700); border:1px solid var(--green); color:var(--text);
+      padding:13px 20px; border-radius:12px; font-size:.92rem; animation:fadeIn .25s; max-width:320px; }
+    .toast.err { border-color:var(--danger); }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px);} to { opacity:1; } }
+
+    footer { border-top:1px solid var(--navy-700); padding:30px 5%; text-align:center; color:var(--muted); font-size:.88rem; }
+
+    @media (max-width:640px) {
+      .msg-layout { grid-template-columns:1fr; }
+      .msg-list { max-height:180px; }
+      .badge .label { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" onclick="goHome()">SKL<b>A</b>D</a>
+  <div class="h-right" id="authArea"></div>
+</header>
+
+<!-- ===== ГОЛУВНАЯ (каталог) ===== -->
+<div id="viewHome">
+  <div class="view hero">
+    <h1>Продавайте <em>напрямую</em> — без посредников</h1>
+    <p>Регистрируйтесь, выставляйте товар за минуту и общайтесь с покупателями прямо на площадке. Без комиссий.</p>
+    <button class="btn btn-primary" onclick="sellClick()">Разместить объявление</button>
+  </div>
+
+  <div class="view">
+    <div class="controls">
+      <input type="text" id="search" placeholder="🔍 Поиск по названию и описанию...">
+      <select id="catFilter">
+        <option value="">Все категории</option>
+        <option>Электроника</option><option>Транспорт</option><option>Дом и дача</option>
+        <option>Одежда</option><option>Прочее</option>
+      </select>
+      <select id="sortSel">
+        <option value="new">Сначала новые</option>
+        <option value="cheap">Цена: по возрастанию</option>
+        <option value="expensive">Цена: по убыванию</option>
+        <option value="popular">Популярные</option>
+      </select>
+    </div>
+    <div class="grid" id="adsGrid"></div>
+    <div class="empty hidden" id="emptyState">Ничего не найдено. Попробуйте изменить поиск или <b>станьте первым продавцом</b>!</div>
+  </div>
+</div>
+
+<!-- ===== АВТОРИЗАЦИЯ ===== -->
+<div id="viewAuth" class="hidden">
+  <div class="auth-wrap">
+    <!-- Вход -->
+    <div class="auth-card" id="loginCard">
+      <h2>Вход</h2>
+      <form id="loginForm">
+        <label>Логин</label><input type="text" id="lLogin" required autocomplete="username">
+        <label>Пароль</label><input type="password" id="lPass" required autocomplete="current-password">
+        <div class="form-err" id="lErr"></div>
+        <button class="btn btn-primary">Войти</button>
+      </form>
+      <div class="auth-switch">Нет аккаунта? <a onclick="switchAuth('reg')">Зарегистрироваться</a></div>
+    </div>
+    <!-- Регистрация -->
+    <div class="auth-card hidden" id="regCard">
+      <h2>Регистрация</h2>
+      <form id="regForm">
+        <label>Имя (видно покупателям)</label><input type="text" id="rName" required maxlength="30">
+        <label>Логин</label><input type="text" id="rLogin" required maxlength="20" autocomplete="username">
+        <label>Пароль (мин. 4 символа)</label><input type="password" id="rPass" required minlength="4" autocomplete="new-password">
+        <label>Город</label><input type="text" id="rCity" maxlength="30" placeholder="Ростов-на-Дону">
+        <div class="form-err" id="rErr"></div>
+        <button class="btn btn-primary">Создать аккаунт</button>
+      </form>
+      <div class="auth-switch">Уже есть аккаунт? <a onclick="switchAuth('login')">Войти</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== КАБИНЕТ ===== -->
+<div id="viewCab" class="hidden">
+  <div class="view">
+    <div class="cab-head">
+      <div class="avatar" id="cabAvatar"></div>
+      <div>
+        <b id="cabName" style="font-size:1.2rem;"></b>
+        <div style="color:var(--muted); font-size:.88rem;" id="cabSince"></div>
+      </div>
+    </div>
+    <div class="stat-row" id="statRow"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="myads" onclick="switchTab('myads')">Мои объявления</button>
+      <button class="tab" data-tab="favs" onclick="switchTab('favs')">Избранное</button>
+      <button class="tab" data-tab="msgs" onclick="switchTab('msgs')">Сообщения <span id="msgDot"></span></button>
+      <button class="tab" data-tab="profile" onclick="switchTab('profile')">Профиль</button>
+    </div>
+
+    <div id="tabMyads"><div class="grid" id="myAdsGrid"></div><div class="empty hidden" id="myAdsEmpty">У вас пока нет объявлений. Нажмите «Разместить объявление».</div></div>
+    <div id="tabFavs" class="hidden"><div class="grid" id="favGrid"></div><div class="empty hidden" id="favEmpty">В избранном пусто. Добавляйте товары сердечком на карточке ♥</div></div>
+
+    <div id="tabMsgs" class="hidden">
+      <div class="msg-layout">
+        <div class="msg-list" id="convList"></div>
+        <div class="msg-chat" id="chatBox">
+          <div class="msg-history" id="msgHistory">
+            <div style="color:var(--muted); margin:auto;">Выберите диалог слева</div>
+          </div>
+          <div class="msg-input">
+            <input type="text" id="msgInput" placeholder="Сообщение..." maxlength="300">
+            <button class="btn btn-primary btn-small" onclick="sendMsg()">Отправить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabProfile" class="hidden">
+      <div class="auth-card" style="max-width:460px;">
+        <form id="profileForm">
+          <label>Имя</label><input type="text" id="pName" required maxlength="30">
+          <label>Город</label><input type="text" id="pCity" maxlength="30">
+          <label>Телефон (для объявлений)</label><input type="tel" id="pPhone" maxlength="20" placeholder="+7 900 000-00-00">
+          <label>Новый пароль (оставьте пустым, чтобы не менять)</label><input type="password" id="pPass" minlength="4" autocomplete="new-password">
+          <div class="form-err" id="pErr"></div>
+          <button class="btn btn-primary" style="width:100%;">Сохранить профиль</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛКА: товар ===== -->
+<div class="modal-bg" id="adModal" onclick="if(event.target===this) closeModal('adModal')">
+  <div class="modal">
+    <button class="close" onclick="closeModal('adModal')">×</button>
+    <span class="ad-cat" id="mCat"></span>
+    <h3 id="mTitle" style="margin:6px 0;"></h3>
+    <div class="ad-price" id="mPrice"></div>
+    <p style="color:var(--muted); font-size:.93rem;" id="mDesc"></p>
+    <p class="ad-meta" id="mMeta" style="margin-top:12px;"></p>
+    <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-outline btn-small" id="mPhoneBtn" onclick="revealPhone()">Показать телефон</button>
+      <span class="phone hidden" id="mPhone"></span>
+      <button class="btn btn-primary btn-small" id="mMsgBtn" onclick="startChatFromAd()">Написать продавцу</button>
+    </div>
+    <p style="margin-top:14px; color:var(--muted); font-size:.8rem;" id="mViews"></p>
+  </div>
+</div>
+
+<!-- ===== МОДАЛКА: форма объявления ===== -->
+<div class="modal-bg" id="formModal" onclick="if(event.target===this) closeModal('formModal')">
+  <div class="modal">
+    <button class="close" onclick="closeModal('formModal')">×</button>
+    <h3 id="formTitle" style="margin-bottom:6px;">Новое объявление</h3>
+    <form id="adForm">
+      <label>Название товара *</label>
+      <input type="text" id="fTitle" required maxlength="60" placeholder="Например: Велосипед Stels, 26″">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div><label>Категория</label>
+          <select id="fCat"><option>Электроника</option><option>Транспорт</option><option>Дом и дача</option><option>Одежда</option><option>Прочее</option></select>
+        </div>
+        <div><label>Цена, ₽ *</label><input type="number" id="fPrice" required min="0" placeholder="5000"></div>
+      </div>
+      <label>Описание</label>
+      <textarea id="fDesc" maxlength="400" placeholder="Состояние, комплектация, причина продажи..."></textarea>
+      <label>Ссылка на фото (необязательно)</label>
+      <input type="url" id="fImg" placeholder="https://...">
+      <button class="btn btn-primary" style="width:100%; margin-top:18px;" id="fSubmit">Опубликовать</button>
+    </form>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<footer>
+  <a class="logo" onclick="goHome()">SKL<b>A</b>D</a>
+  <p style="margin-top:8px;">Площадка прямых продаж. Без комиссий, без посредников.</p>
+  <p>© 2026 SKLAD · Демо-версия: данные хранятся локально в вашем браузере</p>
+</footer>
+
+<script>
+/* ================= ХРАНИЛИЩЕ ================= */
+const DB = {
+  users: JSON.parse(localStorage.getItem('sk_users') || '[]'),
+  ads: JSON.parse(localStorage.getItem('sk_ads') || '[]'),
+  msgs: JSON.parse(localStorage.getItem('sk_msgs') || '[]'),
+  session: localStorage.getItem('sk_session'),
+  favs: JSON.parse(localStorage.getItem('sk_favs') || '{}')
+};
+const saveAll = () => {
+  localStorage.setItem('sk_users', JSON.stringify(DB.users));
+  localStorage.setItem('sk_ads', JSON.stringify(DB.ads));
+  localStorage.setItem('sk_msgs', JSON.stringify(DB.msgs));
+  localStorage.setItem('sk_favs', JSON.stringify(DB.favs));
+};
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return 'h' + h.toString(16); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => Number(v).toLocaleString('ru-RU') + ' ₽';
+const CAT_ICONS = { 'Электроника':'💻','Транспорт':'🚗','Дом и дача':'🛋️','Одежда':'👕','Прочее':'📦' };
+const AV_COLORS = ['#22C55E','#38BDF8','#F472B6','#FBBF24','#A78BFA','#34D399'];
+
+const me = () => DB.users.find(u => u.id === DB.session) || null;
+function toast(text, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = text;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ================= ДЕМО-ДАННЫЕ ================= */
+if (!DB.users.length) {
+  DB.users = [
+    { id:'demo1', login:'dmitry', pass:hash('1234'), name:'Дмитрий', city:'Ростов-на-Дону', phone:'+7 928 111-22-33', reg:'2026-11-20' },
+    { id:'demo2', login:'anna', pass:hash('1234'), name:'Анна', city:'Батайск', phone:'+7 903 444-55-66', reg:'2026-11-25' }
+  ];
+  DB.ads = [
+    { id:1, authorId:'demo1', title:'Электросамокат Xiaomi Pro 2', cat:'Транспорт', price:18500,
+      desc:'Идеальное состояние, пробег 300 км, запасной батарейный блок в подарок.', city:'Ростов-на-Дону',
+      phone:'+7 928 111-22-33', img:'', date:'2026-12-08', views:47 },
+    { id:2, authorId:'demo2', title:'Монитор LG 27″ 144 Гц', cat:'Электроника', price:14200,
+      desc:'IPS, без битых пикселей, коробка и кабели сохранены.', city:'Батайск',
+      phone:'+7 903 444-55-66', img:'', date:'2026-12-07', views:31 },
+    { id:3, authorId:'demo1', title:'Кухонный уголок, берёза', cat:'Дом и дача', price:7900,
+      desc:'Раскладной, стол-трансформер внутри. Срочная продажа — переезд.', city:'Аксай',
+      phone:'+7 918 777-88-99', img:'', date:'2026-12-06', views:12 }
+  ];
+  saveAll();
+}
+
+/* ================= ШАПКА / АВТОРИЗАЦИЯ ================= */
+function renderAuth() {
+  const u = me(), area = document.getElementById('authArea');
+  if (!u) {
+    area.innerHTML = `
+      <button class="badge" onclick="showView('auth')">Войти</button>
+      <button class="btn btn-primary btn-small" onclick="showView('auth')">Регистрация</button>`;
+  } else {
+    const unread = DB.msgs.filter(m => m.toId === u.id && !m.read).length;
+    area.innerHTML = `
+      <button class="badge" onclick="showView('cab')"><span class="label">Кабинет</span>${unread ? `<span class="cnt">${unread}</span>` : ''}</button>
+      <div class="user-menu">
+        <div class="avatar" style="background:${AV_COLORS[u.id.length % AV_COLORS.length]}" onclick="toggleMenu()">${esc(u.name[0].toUpperCase())}</div>
+        <div class="menu-drop" id="userMenu">
+          <button onclick="showView('cab'); switchTab('myads')">Личный кабинет</button>
+          <button onclick="showView('cab'); switchTab('msgs')">Сообщения${unread ? ' (' + unread + ')' : ''}</button>
+          <button onclick="showView('cab'); switchTab('profile')">Профиль</button>
+          <button onclick="logout()" style="color:var(--danger)">Выйти</button>
+        </div>
+      </div>`;
+  }
+}
+function toggleMenu() { document.getElementById('userMenu').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  const m = document.getElementById('userMenu');
+  if (m && m.classList.contains('open') && !e.target.closest('.user-menu')) m.classList.remove('open');
+});
+
+function switchAuth(which) {
+  document.getElementById('loginCard').classList.toggle('hidden', which !== 'login');
+  document.getElementById('regCard').classList.toggle('hidden', which !== 'reg');
+}
+document.getElementById('regForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const login = rLogin.value.trim().toLowerCase();
+  if (DB.users.some(u => u.login === login)) { rErr.textContent = 'Такой логин уже занят'; return; }
+  if (rPass.value.length < 4) { rErr.textContent = 'Пароль — минимум 4 символа'; return; }
+  const u = { id:'u' + Date.now(), login, pass:hash(rPass.value), name:rName.value.trim(),
+    city:rCity.value.trim() || 'Не указан', phone:'', reg:new Date().toISOString().slice(0,10) };
+  DB.users.push(u); DB.session = u.id; DB.favs[u.id] = [];
+  saveAll(); e.target.reset(); rErr.textContent = '';
+  renderAuth(); showView('home'); toast('Аккаунт создан! Добро пожаловать, ' + u.name);
+});
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = DB.users.find(x => x.login === lLogin.value.trim().toLowerCase() && x.pass === hash(lPass.value));
+  if (!u) { lErr.textContent = 'Неверный логин или пароль'; return; }
+  DB.session = u.id; saveAll();
+  e.target.reset(); lErr.textContent = '';
+  renderAuth(); showView('home'); toast('С возвращением, ' + u.name + '!');
+});
+function logout() { DB.session = null; saveAll(); renderAuth(); showView('home'); toast('Вы вышли из аккаунта'); }
+
+/* ================= НАВИГАЦИЯ ================= */
+function showView(v) {
+  ['viewHome','viewAuth','viewCab'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('view' + (v === 'home' ? 'Home' : v === 'auth' ? 'Auth' : 'Cab')).classList.remove('hidden');
+  window.scrollTo({ top:0, behavior:'smooth' });
+  if (v === 'cab') renderCab();
+  if (v === 'auth' && me()) { showView('cab'); toast('Вы уже вошли в аккаунт'); }
+}
+function goHome() { showView('home'); renderCatalog(); }
+function sellClick() {
+  if (!me()) { showView('auth'); toast('Войдите или зарегистрируйтесь, чтобы продавать', true); return; }
+  openAdForm();
+}
+
+/* ================= КАТАЛОГ ================= */
+function renderCatalog() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const sort = document.getElementById('sortSel').value;
+  let list = DB.ads.filter(a =>
+    (!cat || a.cat === cat) &&
+    (!q || (a.title + ' ' + (a.desc || '')).toLowerCase().includes(q)));
+  if (sort === 'cheap') list.sort((a,b) => a.price - b.price);
+  else if (sort === 'expensive') list.sort((a,b) => b.price - a.price);
+  else if (sort === 'popular') list.sort((a,b) => (b.views||0) - (a.views||0));
+  else list.sort((a,b) => b.id - a.id);
+
+  const u = me(), grid = document.getElementById('adsGrid');
+  grid.innerHTML = '';
+  list.forEach(ad => {
+    const fav = u && (DB.favs[u.id] || []).includes(ad.id);
+    const card = document.createElement('div');
+    card.className = 'ad-card';
+    card.innerHTML = `
+      ${u && ad.authorId === u.id ? '<span class="mine-tag">Ваше</span>' : ''}
+      <button class="fav-btn ${fav ? 'active' : ''}" onclick="toggleFav(${ad.id})">♥</button>
+      <div class="ad-img" onclick="openAd(${ad.id})">${ad.img ? `<img src="${esc(ad.img)}" alt="" onerror="this.remove()">` : CAT_ICONS[ad.cat]}</div>
+      <div class="ad-body">
+        <span class="ad-cat">${esc(ad.cat)}</span>
+        <div class="ad-title" onclick="openAd(${ad.id})">${esc(ad.title)}</div>
+        <div class="ad-price">${fmt(ad.price)}</div>
+        <div class="ad-meta">${esc(ad.city)} · ${esc(authorName(ad.authorId))} · 👁 ${ad.views || 0}</div>
+        <div class="ad-actions">
+          <button class="btn btn-outline btn-small" onclick="openAd(${ad.id})">Подробнее</button>
+          ${u && ad.authorId === u.id ? `
+            <button class="btn btn-outline btn-small" onclick="editAd(${ad.id})">Изменить</button>
+            <button class="btn-del btn-small" onclick="delAd(${ad.id})">✕</button>` : ''}
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('emptyState').classList.toggle('hidden', list.length > 0);
+}
+const authorName = id => (DB.users.find(u => u.id === id) || {}).name || 'Продавец';
+
+['search','catFilter','sortSel'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderCatalog));
+
+/* ================= ПРОСМОТР ТОВАРА ================= */
+let currentAd = null;
+function openAd(id) {
+  const ad = DB.ads.find(a => a.id === id);
+  if (!ad) return;
+  ad.views = (ad.views || 0) + 1; saveAll();
+  currentAd = ad;
+  mCat.textContent = ad.cat;
+  mTitle.textContent = ad.title;
+  mPrice.textContent = fmt(ad.price);
+  mDesc.textContent = ad.desc || 'Описание не указано.';
+  mMeta.textContent = `Город: ${ad.city} · Продавец: ${authorName(ad.authorId)}`;
+  mViews.textContent = `Просмотров: ${ad.views} · Размещено: ${ad.date}`;
+  mPhone.classList.add('hidden'); mPhoneBtn.classList.remove('hidden');
+  const isMine = me() && ad.authorId === me().id;
+  mMsgBtn.classList.toggle('hidden', isMine || !me());
+  adModal.classList.add('open');
+  renderCatalog();
+}
+function revealPhone() { mPhone.textContent = currentAd.phone || 'Продавец не указал телефон'; mPhone.classList.remove('hidden'); mPhoneBtn.classList.add('hidden'); }
+
+/* ================= ИЗБРАННОЕ ================= */
+function toggleFav(id) {
+  const u = me();
+  if (!u) { showView('auth'); toast('Войдите, чтобы добавлять в избранное', true); return; }
+  DB.favs[u.id] = DB.favs[u.id] || [];
+  const i = DB.favs[u.id].indexOf(id);
+  if (i > -1) { DB.favs[u.id].splice(i, 1); toast('Убрано из избранного'); }
+  else { DB.favs[u.id].push(id); toast('Добавлено в избранное ♥'); }
+  saveAll(); renderCatalog();
+  if (!document.getElementById('viewCab').classList.contains('hidden')) renderCab();
+}
+
+/* ================= СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ================= */
+let editId = null;
+function openAdForm(id) {
+  editId = id || null;
+  formTitle.textContent = id ? 'Редактировать объявление' : 'Новое объявление';
+  fSubmit.textContent = id ? 'Сохранить изменения' : 'Опубликовать';
+  if (id) {
+    const ad = DB.ads.find(a => a.id === id);
+    fTitle.value = ad.title; fCat.value = ad.cat; fPrice.value = ad.price;
+    fDesc.value = ad.desc || ''; fImg.value = ad.img || '';
+  } else document.getElementById('adForm').reset();
+  formModal.classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.getElementById('adForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (editId) {
+    const ad = DB.ads.find(a => a.id === editId);
+    Object.assign(ad, { title:fTitle.value.trim(), cat:fCat.value, price:+fPrice.value,
+      desc:fDesc.value.trim(), img:fImg.value.trim() });
+    toast('Объявление обновлено');
+  } else {
+    const u = me();
+    DB.ads.unshift({ id:Date.now(), authorId:u.id, title:fTitle.value.trim(), cat:fCat.value,
+      price:+fPrice.value, desc:fDesc.value.trim(), city:u.city, phone:u.phone || 'не указан',
+      img:fImg.value.trim(), date:new Date().toISOString().slice(0,10), views:0 });
+    toast('Объявление опубликовано!');
+  }
+  saveAll(); closeModal('formModal'); renderCatalog();
+});
+function delAd(id) {
+  if (!confirm('Удалить это объявление?')) return;
+  DB.ads = DB.ads.filter(a => a.id !== id);
+  saveAll(); renderCatalog(); renderCab(); toast('Объявление удалено');
+}
+function editAd(id) { openAdForm(id); }
+
+/* ================= КАБИНЕТ ================= */
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  ['myads','favs','msgs','profile'].forEach(t => document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.add('hidden'));
+  document.getElementById('tab' + tab[0].toUpperCase() + tab.slice(1)).classList.remove('hidden');
+  if (tab === 'msgs') renderMsgs();
+  if (tab === 'profile') fillProfile();
+}
+function renderCab() {
+  const u = me(); if (!u) return;
+  cabAvatar.style.background = AV_COLORS[u.id.length % AV_COLORS.length];
+  cabAvatar.textContent = u.name[0].toUpperCase();
+  cabName.textContent = u.name;
+  cabSince.textContent = `@${u.login} · на SKLAD с ${u.reg}`;
+  const mine = DB.ads.filter(a => a.authorId === u.id);
+  const favList = (DB.favs[u.id] || []).map(id => DB.ads.find(a => a.id === id)).filter(Boolean);
+  const unread = DB.msgs.filter(m => m.toId === u.id && !m.read).length;
+  document.getElementById('msgDot').textContent = unread ? `●${unread}` : '';
+  statRow.innerHTML = `
+    <div class="stat"><b>${mine.length}</b>объявлений</div>
+    <div class="stat"><b>${mine.reduce((s,a) => s + (a.views||0), 0)}</b>просмотров</div>
+    <div class="stat"><b>${favList.length}</b>в избранном</div>
+    <div class="stat"><b>${unread}</b>новых сообщений</div>`;
+
+  const paint = (gridId, list, emptyId) => {
+    const g = document.getElementById(gridId); g.innerHTML = '';
+    document.getElementById(emptyId).classList.toggle('hidden', list.length > 0);
+    list.forEach(ad => {
+      const c = document.createElement('div'); c.className = 'ad-card';
+      c.innerHTML = `
+        <div class="ad-img" onclick="openAd(${ad.id})">${ad.img ? `<img src="${esc(ad.img)}" onerror="this.remove()">` : CAT_ICONS[ad.cat]}</div>
+        <div class="ad-body">
+          <span class="ad-cat">${esc(ad.cat)}</span>
+          <div class="ad-title" onclick="openAd(${ad.id})">${esc(ad.title)}</div>
+          <div class="ad-price">${fmt(ad.price)}</div>
+          <div class="ad-meta">👁 ${ad.views || 0} · ${esc(ad.city)}</div>
+          <div class="ad-actions">
+            <button class="btn btn-outline btn-small" onclick="editAd(${ad.id})">Изменить</button>
+            <button class="btn-del btn-small" onclick="delAd(${ad.id})">Удалить</button>
+          </div>
+        </div>`;
+      g.appendChild(c);
+    });
+  };
+  paint('myAdsGrid', mine.sort((a,b) => b.id - a.id), 'myAdsEmpty');
+  paint('favGrid', favList, 'favEmpty');
+}
+
+/* ================= ПРОФИЛЬ ================= */
+function fillProfile() {
+  const u = me();
+  pName.value = u.name; pCity.value = u.city === 'Не указан' ? '' : u.city; pPhone.value = u.phone || ''; pPass.value = '';
+}
+document.getElementById('profileForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = me();
+  if (pPass.value && pPass.value.length < 4) { pErr.textContent = 'Пароль — минимум 4 символа'; return; }
+  u.name = pName.value.trim() || u.name;
+  u.city = pCity.value.trim() || 'Не указан';
+  u.phone = pPhone.value.trim();
+  if (pPass.value) u.pass = hash(pPass.value);
+  saveAll(); pErr.textContent = '';
+  renderAuth(); renderCab(); toast('Профиль сохранён');
+});
+
+/* ================= СООБЩЕНИЯ ================= */
+let activeConv = null; // id собеседника
+function convPartner(adId, fromId) {
+  const ad = DB.ads.find(a => a.id === adId);
+  return ad ? { id: ad.authorId, about: ad.title } : null;
+}
+function conversations() {
+  const u = me();
+  const map = new Map();
+  DB.msgs.filter(m => m.fromId === u.id || m.toId === u.id).forEach(m => {
+    const other = m.fromId === u.id ? m.toId : m.fromId;
+    if (!map.has(other)) map.set(other, { other, last: m, unread: 0 });
+    const c = map.get(other);
+    if (m.date > c.last.date) c.last = m;
+    if (m.toId === u.id && !m.read) c.unread++;
+  });
+  return [...map.values()].sort((a,b) => b.last.date.localeCompare(a.last.date));
+}
+function renderMsgs() {
+  const u = me(), convs = conversations(), list = document.getElementById('convList');
+  list.innerHTML = convs.length ? '' : '<div style="padding:20px; color:var(--muted); font-size:.9rem;">Нет диалогов. Напишите продавцу с карточки товара.</div>';
+  convs.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'msg-item' + (activeConv === c.other ? ' active' : '');
+    d.onclick = () => { activeConv = c.other; DB.msgs.forEach(m => { if (m.fromId === c.other && m.toId === u.id) m.read = true; }); saveAll(); renderMsgs(); renderAuth(); };
+    d.innerHTML = `<b>${esc(authorName(c.other))}</b><small>${esc(c.last.text.slice(0, 40))}</small>${c.unread ? ` <span style="color:var(--green)">●${c.unread}</span>` : ''}`;
+    list.appendChild(d);
+  });
+  renderChat();
+}
+function renderChat() {
+  const u = me(), box = document.getElementById('msgHistory');
+  if (!activeConv) { box.innerHTML = '<div style="color:var(--muted); margin:auto;">Выберите диалог слева</div>'; return; }
+  const msgs = DB.msgs.filter(m =>
+    (m.fromId === u.id && m.toId === activeConv) || (m.fromId === activeConv && m.toId === u.id));
+  box.innerHTML = '';
+  msgs.forEach(m => {
+    const b = document.createElement('div');
+    b.className = 'bubble ' + (m.fromId === u.id ? 'out' : 'in');
+    b.innerHTML = `${esc(m.text)}<small>${m.date.slice(11,16)}</small>`;
+    box.appendChild(b);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg() {
+  const u = me(), text = document.getElementById('msgInput').value.trim();
+  if (!text || !activeConv) return;
+  DB.msgs.push({ id:Date.now(), fromId:u.id, toId:activeConv, text, date:new Date().toISOString(), read:false });
+  saveAll(); document.getElementById('msgInput').value = '';
+  renderMsgs(); renderAuth();
+}
+document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+function startChatFromAd() {
+  const u = me();
+  if (!u) return;
+  activeConv = currentAd.authorId;
+  closeModal('adModal');
+  showView('cab'); switchTab('msgs');
+}
+
+/* ================= СТАРТ ================= */
+renderAuth();
+renderCatalog();
+</script>
+</body>
+        </html>
